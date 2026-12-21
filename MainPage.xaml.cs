@@ -2,16 +2,27 @@ namespace BookClub;
 
 public partial class MainPage : ContentPage
 {
-    public MainPage() => InitializeComponent();
+    public MainPage()
+    {
+        InitializeComponent();
+        // После очистки две подсказки могут иметь одинаковую высоту, но высота формы меняется.
+        _form_.SizeChanged += (_, _) =>
+        {
+            if (_result_.IsVisible)
+                Dispatcher.Dispatch(ScrollToResult);
+        };
+    }
+
+    async void ScrollToResult() => await _scroll_.ScrollToAsync(0, _form_.Height, true);
 
     static string Answer(bool value) => value ? "да" : "нет";
 
-    async void ShowResult(object sender, EventArgs e)
+    void ShowResult(object sender, EventArgs e)
     {
         string name = _name_.Text?.Trim() ?? "";
         string email = _email_.Text?.Trim() ?? "";
         string book = _book_.Text?.Trim() ?? "";
-        _result_.IsVisible = true;
+        bool wasVisible = _result_.IsVisible;
         if (name == "" || !System.Net.Mail.MailAddress.TryCreate(email, out _) || _genre_.SelectedIndex < 0)
             _result_.Text = "Укажите имя, корректную почту и жанр.";
         else if (_suggest_.IsToggled && book == "")
@@ -26,7 +37,9 @@ public partial class MainPage : ContentPage
                 $"Предложение: {(_suggest_.IsToggled ? book : "нет")}\n" +
                 $"Начало чтения: {_date_.Date:dd.MM.yyyy}\nКниг в месяц: {_count_.Value}";
         }
-        await _scroll_.ScrollToAsync(_result_, ScrollToPosition.End, true);
+        _result_.IsVisible = true;
+        if (wasVisible)
+            ScrollToResult();
     }
 
     async void ClearForm(object sender, EventArgs e)
