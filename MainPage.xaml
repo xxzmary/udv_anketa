@@ -1,0 +1,42 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+ xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+ x:Class="BookClub.MainPage" x:Name="_page_" SafeAreaEdges="All">
+ <ScrollView x:Name="_scroll_">
+  <VerticalStackLayout x:Name="_form_" Padding="22" Spacing="10">
+   <Image x:Name="_books_" Source="books.png" Aspect="AspectFit" HeightRequest="78"/>
+   <Label x:Name="_title_" Text="Книжный клуб" FontSize="28" FontAttributes="Bold"/>
+   <Label x:Name="_hint_" Text="* Обязательные поля" FontSize="14" FontAttributes="Italic"/>
+   <Entry x:Name="_name_" Placeholder="Имя *" Keyboard="Text" MaxLength="40"/>
+   <Entry x:Name="_email_" Placeholder="Электронная почта *" Keyboard="Email" MaxLength="80"/>
+   <Picker x:Name="_genre_" Title="Любимый жанр *">
+    <Picker.Items>
+     <x:String>Фантастика</x:String>
+     <x:String>Детектив</x:String>
+     <x:String>Поэзия</x:String>
+     <x:String>Другое</x:String>
+    </Picker.Items>
+   </Picker>
+   <Label x:Name="_format_" Text="Как удобнее читать?" Margin="0,8,0,0" FontSize="17" FontAttributes="Bold"/>
+   <RadioButton x:Name="_paper_" Content="На бумаге" GroupName="reading" Value="Бумажная книга" IsChecked="True"/>
+   <RadioButton x:Name="_digital_" Content="С экрана" GroupName="reading" Value="Электронная книга"/>
+   <RadioButton x:Name="_audio_" Content="Слушать" GroupName="reading" Value="Аудиокнига"/>
+   <Grid x:Name="_options_" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+    <Label x:Name="_chatText_" Grid.Row="0" Grid.Column="0" Text="Добавить в чат" VerticalOptions="Center"/>
+    <CheckBox x:Name="_chat_" Grid.Row="0" Grid.Column="1" IsChecked="False" Color="#8A55B0"/>
+    <Label x:Name="_newsText_" Grid.Row="1" Grid.Column="0" Text="Присылать подборки" VerticalOptions="Center"/>
+    <CheckBox x:Name="_news_" Grid.Row="1" Grid.Column="1" IsChecked="False" Color="#8A55B0"/>
+    <Label x:Name="_suggestText_" Grid.Row="2" Grid.Column="0" Text="Хочу предложить книгу" VerticalOptions="Center"/>
+    <Switch x:Name="_suggest_" Grid.Row="2" Grid.Column="1" IsToggled="False" OnColor="#8A55B0"/>
+   </Grid>
+   <Editor x:Name="_book_" Placeholder="Автор и название" AutoSize="TextChanges" MaxLength="140"
+    IsVisible="{Binding Source={x:Reference _suggest_}, Path=IsToggled, Mode=OneWay}"/>
+   <Label x:Name="_dateText_" Text="Когда вы начали читать последнюю книгу?"/>
+   <DatePicker x:Name="_date_" Format="dd.MM.yyyy" MinimumDate="2000-01-01" MaximumDate="2030-12-31" Date="2026-09-01"/>
+   <Label x:Name="_countText_" Text="{Binding Source={x:Reference _count_}, Path=Value, Mode=OneWay, StringFormat='Книг в месяц: {0}'}"/>
+   <Stepper x:Name="_count_" Minimum="0" Maximum="30" Increment="1" Value="2"/>
+   <Button x:Name="_submit_" Text="Показать результат" BackgroundColor="#704092" TextColor="White" Clicked="ShowResult"/>
+   <Button x:Name="_clear_" Text="Очистить" Clicked="ClearForm"/>
+   <Label x:Name="_result_" FontSize="16" IsVisible="False"/>
+  </VerticalStackLayout>
+ </ScrollView>
+</ContentPage>
