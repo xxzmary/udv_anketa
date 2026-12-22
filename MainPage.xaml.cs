@@ -6,51 +6,51 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         // После очистки две подсказки могут иметь одинаковую высоту, но высота формы меняется.
-        _form_.SizeChanged += (_, _) =>
+        FormLayout.SizeChanged += (_, _) =>
         {
-            if (_result_.IsVisible)
+            if (ResultLabel.IsVisible)
                 Dispatcher.Dispatch(ScrollToResult);
         };
     }
 
-    async void ScrollToResult() => await _scroll_.ScrollToAsync(0, _form_.Height, true);
+    async void ScrollToResult() => await FormScroll.ScrollToAsync(0, FormLayout.Height, true);
 
     static string Answer(bool value) => value ? "да" : "нет";
 
     void ShowResult(object sender, EventArgs e)
     {
-        string name = _name_.Text?.Trim() ?? "";
-        string email = _email_.Text?.Trim() ?? "";
-        string book = _book_.Text?.Trim() ?? "";
-        bool wasVisible = _result_.IsVisible;
-        if (name == "" || !System.Net.Mail.MailAddress.TryCreate(email, out _) || _genre_.SelectedIndex < 0)
-            _result_.Text = "Укажите имя, корректную почту и жанр.";
-        else if (_suggest_.IsToggled && book == "")
-            _result_.Text = "Напишите название книги или выключите предложение.";
-        else if (_date_.Date > DateTime.Today)
-            _result_.Text = "Дата начала чтения не может быть в будущем.";
+        string name = NameEntry.Text?.Trim() ?? "";
+        string email = EmailEntry.Text?.Trim() ?? "";
+        string book = BookEditor.Text?.Trim() ?? "";
+        bool wasVisible = ResultLabel.IsVisible;
+        if (name == "" || !System.Net.Mail.MailAddress.TryCreate(email, out _) || GenrePicker.SelectedIndex < 0)
+            ResultLabel.Text = "Укажите имя, корректную почту и жанр.";
+        else if (SuggestSwitch.IsToggled && book == "")
+            ResultLabel.Text = "Напишите название книги или выключите предложение.";
+        else if (StartDatePicker.Date > DateTime.Today)
+            ResultLabel.Text = "Дата начала чтения не может быть в будущем.";
         else
         {
-            var format = _paper_.IsChecked ? _paper_.Value : _digital_.IsChecked ? _digital_.Value : _audio_.Value;
-            _result_.Text = $"{name}, {email}\nЖанр: {_genre_.SelectedItem}\nФормат: {format}\n" +
-                $"Чат: {Answer(_chat_.IsChecked)}\nПодборки: {Answer(_news_.IsChecked)}\n" +
-                $"Предложение: {(_suggest_.IsToggled ? book : "нет")}\n" +
-                $"Начало чтения: {_date_.Date:dd.MM.yyyy}\nКниг в месяц: {_count_.Value}";
+            var format = PaperRadio.IsChecked ? PaperRadio.Value : DigitalRadio.IsChecked ? DigitalRadio.Value : AudioRadio.Value;
+            ResultLabel.Text = $"{name}, {email}\nЖанр: {GenrePicker.SelectedItem}\nФормат: {format}\n" +
+                $"Чат: {Answer(ChatCheckBox.IsChecked)}\nПодборки: {Answer(NewsCheckBox.IsChecked)}\n" +
+                $"Предложение: {(SuggestSwitch.IsToggled ? book : "нет")}\n" +
+                $"Начало чтения: {StartDatePicker.Date:dd.MM.yyyy}\nКниг в месяц: {CountStepper.Value}";
         }
-        _result_.IsVisible = true;
+        ResultLabel.IsVisible = true;
         if (wasVisible)
             ScrollToResult();
     }
 
     async void ClearForm(object sender, EventArgs e)
     {
-        _name_.Text = _email_.Text = _book_.Text = _result_.Text = "";
-        _genre_.SelectedIndex = -1;
-        _paper_.IsChecked = true;
-        _chat_.IsChecked = _news_.IsChecked = _suggest_.IsToggled = false;
-        _date_.Date = new DateTime(2026, 9, 1);
-        _count_.Value = 2;
-        _result_.IsVisible = false;
-        await _scroll_.ScrollToAsync(0, 0, true);
+        NameEntry.Text = EmailEntry.Text = BookEditor.Text = ResultLabel.Text = "";
+        GenrePicker.SelectedIndex = -1;
+        PaperRadio.IsChecked = true;
+        ChatCheckBox.IsChecked = NewsCheckBox.IsChecked = SuggestSwitch.IsToggled = false;
+        StartDatePicker.Date = new DateTime(2026, 9, 1);
+        CountStepper.Value = 2;
+        ResultLabel.IsVisible = false;
+        await FormScroll.ScrollToAsync(0, 0, true);
     }
 }
